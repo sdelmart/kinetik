@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KINETIK — Site officiel &amp; Solutions complètes (80 niveaux + Labyrinthe)</title>
+  <meta name="description" content="Site officiel de KINETIK : téléchargez le jeu (macOS, Windows, Linux) et consultez les solutions animées en vidéo des 80 niveaux Sokoban et des 7 chapitres du Labyrinthe." />
+  <link rel="stylesheet" href="/src/site/site.css" />
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-dot"></span>
+        <span>KINETIK</span>
+        <span class="brand-tag">v1.6.1</span>
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <a href="#sokoban">Solutions Sokoban</a>
+        <a href="#labyrinthe">Solutions Labyrinthe</a>
+        <a href="#enigmes">Énigmes</a>
+        <a href="#telecharger" class="nav-cta">Télécharger</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">PROTOCOLE DE TRI INDUSTRIEL</span>
+          <h1>KINETIK</h1>
+          <p class="hero-lead">
+            Pilotez un drone de manutention à travers <strong>80 niveaux Sokoban</strong> en 8 secteurs mécaniques,
+            puis franchissez les <strong>7 chapitres du Labyrinthe médiéval</strong> et ses énigmes.
+          </p>
+          <div class="hero-actions">
+            <a href="#sokoban" class="btn btn-primary">▶ Solutions Sokoban (80 niveaux)</a>
+            <a href="#labyrinthe" class="btn btn-amber">🗝 Solutions Labyrinthe</a>
+            <a href="https://github.com/sdelmart/kinetik/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">⬇ Télécharger le jeu</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat"><strong>80</strong><span>Niveaux Sokoban</span></div>
+            <div class="stat"><strong>8</strong><span>Secteurs &amp; mécaniques</span></div>
+            <div class="stat"><strong>7</strong><span>Chapitres Labyrinthe</span></div>
+            <div class="stat"><strong>571</strong><span>Tests automatisés</span></div>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-card-bar">
+            <span class="pill-live">● LECTEUR DE SOLUTIONS</span>
+            <span class="mono-dim">MOTEUR NATIF KINETIK</span>
+          </div>
+          <div class="hero-features">
+            <div class="feat-row">
+              <span class="feat-icon cyan">▶</span>
+              <div>
+                <strong>Replays vidéo exacts</strong>
+                <p>Chaque solution est rejouée en direct par le vrai moteur du jeu, avec contrôle de vitesse, pas-à-pas et export vidéo <code>.webm</code>.</p>
+              </div>
+            </div>
+            <div class="feat-row">
+              <span class="feat-icon amber">🗝</span>
+              <div>
+                <strong>Plans complets du Labyrinthe</strong>
+                <p>Tracé animé du chemin optimal, grilles obligatoires, passages secrets et banque d'énigmes anti-spoiler.</p>
+              </div>
+            </div>
+            <div class="feat-row">
+              <span class="feat-icon green">⬇</span>
+              <div>
+                <strong>Multiplateforme natif</strong>
+                <p>Installeurs natifs pour macOS (Apple Silicon &amp; Intel), Windows et Linux.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOLUTIONS SOKOBAN -->
+    <section id="sokoban" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">SOLUTIONS VIDÉO INTERACTIVES</span>
+            <h2>Sokoban — Les 80 niveaux</h2>
+            <p class="section-sub">Sélectionnez un secteur et un niveau pour lancer la solution optimale animée ou l'exporter en vidéo.</p>
+          </div>
+        </div>
+
+        <div id="sector-tabs" class="sector-tabs" role="tablist" aria-label="Secteurs Sokoban"></div>
+        <div id="level-pills" class="level-pills" aria-label="Niveaux du secteur"></div>
+
+        <div class="player-shell">
+          <div class="player-header">
+            <div class="player-meta">
+              <span id="soko-badge" class="badge-sector">SECTEUR 1</span>
+              <h3 id="soko-title">Assemblage — Niveau 1</h3>
+            </div>
+            <div class="player-stats">
+              <span id="soko-step-info" class="mono-pill">Coup 0 / 0</span>
+              <span id="soko-par-info" class="mono-pill">Par : —</span>
+              <button id="soko-export-btn" class="btn btn-sm btn-ghost" type="button" title="Enregistrer la solution en vidéo .webm">⏺ Exporter vidéo (.webm)</button>
+            </div>
+          </div>
+
+          <div class="canvas-stage">
+            <canvas id="soko-canvas"></canvas>
+            <div id="soko-rec-badge" class="rec-badge" hidden>● ENREGISTREMENT VIDÉO…</div>
+          </div>
+
+          <div class="player-controls">
+            <div class="controls-left">
+              <button id="soko-reset" class="ctrl-btn" type="button" title="Début">⏮</button>
+              <button id="soko-prev" class="ctrl-btn" type="button" title="Coup précédent">◀</button>
+              <button id="soko-play" class="ctrl-btn ctrl-play" type="button" title="Lecture / Pause">▶ Lecture</button>
+              <button id="soko-next" class="ctrl-btn" type="button" title="Coup suivant">▶</button>
+              <button id="soko-end" class="ctrl-btn" type="button" title="Fin">⏭</button>
+            </div>
+
+            <div class="scrubber-wrap">
+              <input id="soko-scrubber" type="range" min="0" max="0" value="0" aria-label="Progression de la solution" />
+            </div>
+
+            <div class="speed-group" role="group" aria-label="Vitesse de lecture">
+              <button class="speed-btn" data-speed="0.5" type="button">0.5×</button>
+              <button class="speed-btn active" data-speed="1" type="button">1×</button>
+              <button class="speed-btn" data-speed="2" type="button">2×</button>
+              <button class="speed-btn" data-speed="4" type="button">4×</button>
+            </div>
+          </div>
+
+          <div class="moves-strip-wrap">
+            <div class="moves-strip-head">
+              <span class="mono-dim">SÉQUENCE DE COUPS</span>
+              <button id="soko-copy-moves" class="link-btn" type="button">Copier la séquence</button>
+            </div>
+            <div id="soko-moves" class="moves-strip"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOLUTIONS LABYRINTHE -->
+    <section id="labyrinthe" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow eyebrow-amber">DÉDALE MÉDIÉVAL</span>
+            <h2>Labyrinthe — Les 7 chapitres</h2>
+            <p class="section-sub">Plans complets générés à partir des graines officielles de la campagne, avec chemin optimal animé, grilles obligatoires et passages secrets.</p>
+          </div>
+        </div>
+
+        <div id="chapter-tabs" class="sector-tabs" role="tablist" aria-label="Chapitres du Labyrinthe"></div>
+
+        <div class="player-shell player-shell-amber">
+          <div class="player-header">
+            <div class="player-meta">
+              <span id="lab-badge" class="badge-sector badge-amber">CHAPITRE 1</span>
+              <h3 id="lab-title">La Crypte</h3>
+            </div>
+            <div class="player-stats">
+              <span id="lab-size-info" class="mono-pill">9 × 7</span>
+              <span id="lab-gates-info" class="mono-pill">3 grilles</span>
+              <span id="lab-secrets-info" class="mono-pill">1 secret</span>
+              <span id="lab-vision-info" class="mono-pill">Vision complète</span>
+            </div>
+          </div>
+
+          <div class="canvas-stage canvas-stage-lab">
+            <canvas id="lab-canvas"></canvas>
+          </div>
+
+          <div class="player-controls">
+            <div class="controls-left">
+              <button id="lab-reset" class="ctrl-btn" type="button" title="Début">⏮</button>
+              <button id="lab-prev" class="ctrl-btn" type="button" title="Étape précédente">◀</button>
+              <button id="lab-play" class="ctrl-btn ctrl-play ctrl-play-amber" type="button">▶ Parcourir</button>
+              <button id="lab-next" class="ctrl-btn" type="button" title="Étape suivante">▶</button>
+              <button id="lab-end" class="ctrl-btn" type="button" title="Chemin complet">⏭</button>
+            </div>
+
+            <div class="scrubber-wrap">
+              <input id="lab-scrubber" type="range" min="0" max="0" value="0" aria-label="Progression dans le labyrinthe" />
+            </div>
+
+            <label class="toggle-secrets">
+              <input id="lab-show-secrets" type="checkbox" checked />
+              <span>Passages secrets</span>
+            </label>
+          </div>
+
+          <div class="lab-legend">
+            <span><i class="dot dot-start"></i> Départ</span>
+            <span><i class="dot dot-exit"></i> Sortie</span>
+            <span><i class="dot dot-path"></i> Chemin optimal</span>
+            <span><i class="dot dot-gate"></i> Grille d'énigme (obligatoire)</span>
+            <span><i class="dot dot-secret"></i> Passage secret (raccourci)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BANQUE D'ÉNIGMES -->
+    <section id="enigmes" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow eyebrow-amber">ANTI-SPOILER</span>
+            <h2>Encyclopédie des énigmes</h2>
+            <p class="section-sub">Bloqué devant une grille du Labyrinthe ? Recherchez la question et révélez uniquement la réponse dont vous avez besoin.</p>
+          </div>
+          <button id="riddle-reveal-all" class="btn btn-sm btn-ghost" type="button">Tout révéler</button>
+        </div>
+
+        <div class="riddle-filters">
+          <input id="riddle-search" class="search-input" type="search" placeholder="Rechercher une énigme (ex : Bastille, Mercure, Voltaire…)" />
+          <div id="riddle-cats" class="cat-pills"></div>
+        </div>
+
+        <div id="riddle-count" class="mono-dim" style="margin-bottom: 12px;"></div>
+        <div id="riddle-grid" class="riddle-grid"></div>
+      </div>
+    </section>
+
+    <!-- TÉLÉCHARGER -->
+    <section id="telecharger" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">MULTIPLATEFORME NATIF</span>
+            <h2>Télécharger KINETIK</h2>
+            <p class="section-sub">Disponible gratuitement sur macOS, Windows et Linux via GitHub Releases.</p>
+          </div>
+        </div>
+
+        <div class="dl-grid">
+          <a class="dl-card" href="https://github.com/sdelmart/kinetik/releases/latest" target="_blank" rel="noopener noreferrer">
+            <span class="dl-os">macOS</span>
+            <strong>Apple Silicon &amp; Intel</strong>
+            <span class="mono-dim">.dmg (M1–M4 / Intel)</span>
+          </a>
+          <a class="dl-card" href="https://github.com/sdelmart/kinetik/releases/latest" target="_blank" rel="noopener noreferrer">
+            <span class="dl-os">Windows</span>
+            <strong>Windows 10 / 11 (x64)</strong>
+            <span class="mono-dim">Windows-Setup.exe</span>
+          </a>
+          <a class="dl-card" href="https://github.com/sdelmart/kinetik/releases/latest" target="_blank" rel="noopener noreferrer">
+            <span class="dl-os">Linux</span>
+            <strong>Debian, Ubuntu &amp; autres</strong>
+            <span class="mono-dim">.deb · .AppImage · .tar.gz</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><strong>KINETIK</strong> — Développé par <a href="https://scotty-dev.netlify.app" target="_blank" rel="noopener noreferrer">Scotty Delmart</a></span>
+      <span><a href="https://github.com/sdelmart/kinetik" target="_blank" rel="noopener noreferrer">Code source sur GitHub</a></span>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/site/main.js"></script>
+</body>
+</html>

@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:site": "vite --open /site.html",
     "build": "vite build",
+    "build:site": "vite build --config vite.config.site.js",
     "build:single": "vite build --config vite.config.single.js",
     "preview": "vite preview",
     "test": "vitest run",
