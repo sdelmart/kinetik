@@ -89,20 +89,27 @@
           <div>
             <span class="eyebrow">SOLUTIONS VIDÉO INTERACTIVES</span>
             <h2>Sokoban — Les 80 niveaux</h2>
-            <p class="section-sub">Sélectionnez un secteur et un niveau pour lancer la solution optimale animée ou l'exporter en vidéo.</p>
+            <p class="section-sub">Sélectionnez un secteur puis une carte de niveau pour lancer la solution optimale animée ou l'exporter en vidéo.</p>
+          </div>
+          <div class="view-toggle" role="group" aria-label="Mode d'affichage des secteurs">
+            <button id="view-by-sector" class="speed-btn active" type="button">Par secteur</button>
+            <button id="view-all-sectors" class="speed-btn" type="button">Vue complète (80)</button>
           </div>
         </div>
 
         <div id="sector-tabs" class="sector-tabs" role="tablist" aria-label="Secteurs Sokoban"></div>
-        <div id="level-pills" class="level-pills" aria-label="Niveaux du secteur"></div>
+        <div id="sector-banner" class="sector-banner"></div>
+        <div id="level-grid" class="level-grid" aria-label="Niveaux du secteur"></div>
 
-        <div class="player-shell">
+        <div id="soko-player-shell" class="player-shell">
           <div class="player-header">
             <div class="player-meta">
               <span id="soko-badge" class="badge-sector">SECTEUR 1</span>
               <h3 id="soko-title">Assemblage — Niveau 1</h3>
             </div>
             <div class="player-stats">
+              <button id="soko-prev-lvl" class="btn btn-sm btn-ghost" type="button" title="Niveau précédent">← Préc.</button>
+              <button id="soko-next-lvl" class="btn btn-sm btn-ghost" type="button" title="Niveau suivant">Suiv. →</button>
               <span id="soko-step-info" class="mono-pill">Coup 0 / 0</span>
               <span id="soko-par-info" class="mono-pill">Par : —</span>
               <button id="soko-export-btn" class="btn btn-sm btn-ghost" type="button" title="Enregistrer la solution en vidéo .webm">⏺ Exporter vidéo (.webm)</button>
@@ -157,9 +164,9 @@
           </div>
         </div>
 
-        <div id="chapter-tabs" class="sector-tabs" role="tablist" aria-label="Chapitres du Labyrinthe"></div>
+        <div id="chapter-grid" class="chapter-grid" role="tablist" aria-label="Chapitres du Labyrinthe"></div>
 
-        <div class="player-shell player-shell-amber">
+        <div id="lab-player-shell" class="player-shell player-shell-amber">
           <div class="player-header">
             <div class="player-meta">
               <span id="lab-badge" class="badge-sector badge-amber">CHAPITRE 1</span>

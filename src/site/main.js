@@ -26,8 +26,42 @@ const sokoCanvas = document.getElementById('soko-canvas');
 const renderer = new BoardRenderer(sokoCanvas);
 renderer.start();
 
+const SECTOR_DESCRIPTIONS = {
+  assembly: 'Les bases du protocole : pousser les conteneurs sur les plaques sans jamais se bloquer.',
+  foundry: 'Puits à combler avec des conteneurs et dalles fragiles qui s’effondrent après passage.',
+  cryo: 'Sols verglacés : le drone et les conteneurs glissent jusqu’au prochain obstacle.',
+  reactor: 'Tapis roulants directionnels qui déplacent automatiquement tout ce qui y entre.',
+  core: 'Téléporteurs appairés (A ↔ B) permettant de franchir murs et zones isolées.',
+  transit: 'Interrupteurs au sol et sas verrouillés à maintenir ouverts au bon moment.',
+  vault: 'Serrures et portes blindées nécessitant des clés de déverrouillage.',
+  mirror: 'Conteneurs jumeaux liés par symétrie : pousser l’un déplace l’autre.',
+};
+
+const MECH_CHECKS = [
+  { glyph: 'o', label: 'Puits' },
+  { glyph: '~', label: 'Fragile' },
+  { glyph: '_', label: 'Glace' },
+  { glyph: '^>v<', label: 'Tapis' },
+  { glyph: 'ab', label: 'Téléporteur' },
+  { glyph: 'sg', label: 'Interrupteur' },
+  { glyph: 'kK', label: 'Serrure' },
+  { glyph: '12', label: 'Jumeaux' },
+];
+
+function detectMechanics(level) {
+  const joined = [...(level.terrain || []), ...(level.entities || [])].join('');
+  const found = [];
+  for (const m of MECH_CHECKS) {
+    if ([...m.glyph].some((c) => joined.includes(c))) {
+      found.push(m.label);
+    }
+  }
+  return found.length ? found : ['Classique'];
+}
+
 let currentWorldIdx = 0;
 let currentLevelIdx = 0;
+let viewAllSectors = false;
 let states = [];
 let moves = [];
 let stepIdx = 0;
@@ -37,7 +71,11 @@ let playTimer = null;
 let recording = false;
 
 const elSectorTabs = document.getElementById('sector-tabs');
-const elLevelPills = document.getElementById('level-pills');
+const elSectorBanner = document.getElementById('sector-banner');
+const elLevelGrid = document.getElementById('level-grid');
+const elPlayerShell = document.getElementById('soko-player-shell');
+const elViewBySector = document.getElementById('view-by-sector');
+const elViewAllSectors = document.getElementById('view-all-sectors');
 const elSokoBadge = document.getElementById('soko-badge');
 const elSokoTitle = document.getElementById('soko-title');
 const elSokoStep = document.getElementById('soko-step-info');
@@ -53,6 +91,7 @@ function worldLabel(world) {
 }
 
 function renderSectorTabs() {
+  elSectorTabs.hidden = viewAllSectors;
   elSectorTabs.innerHTML = '';
   BUILTIN_WORLDS.forEach((world, idx) => {
     const btn = document.createElement('button');
@@ -65,18 +104,84 @@ function renderSectorTabs() {
   });
 }
 
-function renderLevelPills() {
-  const world = BUILTIN_WORLDS[currentWorldIdx];
-  elLevelPills.innerHTML = '';
-  world.levels.forEach((lvl, idx) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'level-pill' + (idx === currentLevelIdx ? ' active' : '');
-    btn.style.setProperty('--pill-accent', world.accent);
-    btn.textContent = `Niv. ${idx + 1}`;
-    btn.addEventListener('click', () => selectLevel(currentWorldIdx, idx));
-    elLevelPills.appendChild(btn);
+function createSectorBannerEl(world, wIdx) {
+  const banner = document.createElement('div');
+  banner.className = 'sector-banner';
+  banner.style.setProperty('--banner-accent', world.accent);
+  banner.innerHTML = `
+    <div>
+      <h3>Secteur ${wIdx + 1} — ${worldLabel(world)}</h3>
+      <p>${SECTOR_DESCRIPTIONS[world.id] || 'Secteur de la campagne KINETIK.'}</p>
+    </div>
+    <span class="mono-pill">${world.levels.length} niveaux</span>
+  `;
+  return banner;
+}
+
+function createLevelCardEl(world, wIdx, lvl, lIdx, scrollToPlayer) {
+  const card = document.createElement('button');
+  card.type = 'button';
+  const active = wIdx === currentWorldIdx && lIdx === currentLevelIdx;
+  card.className = 'level-card' + (active ? ' active' : '');
+  card.style.setProperty('--card-accent', world.accent);
+  const optMoves = lvl.solution ? lvl.solution.length : 0;
+  const mechs = detectMechanics(lvl).slice(0, 3);
+
+  card.innerHTML = `
+    <div class="level-card-top">
+      <span class="level-num">NIVEAU ${String(lIdx + 1).padStart(2, '0')}</span>
+      <span class="level-play-tag">${active ? '● En lecture' : '▶ Voir'}</span>
+    </div>
+    <div class="level-card-stats">
+      <span>Solution : ${optMoves} coups</span>
+      <span>Par ${lvl.par}</span>
+    </div>
+    <div class="level-card-tags">
+      ${mechs.map((m) => `<span class="mech-tag">${m}</span>`).join('')}
+    </div>
+  `;
+  card.addEventListener('click', () => {
+    selectLevel(wIdx, lIdx);
+    if (scrollToPlayer) {
+      elPlayerShell.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   });
+  return card;
+}
+
+function renderLevelCatalog() {
+  elLevelGrid.innerHTML = '';
+  elLevelGrid.classList.toggle('all-mode', viewAllSectors);
+
+  if (!viewAllSectors) {
+    const world = BUILTIN_WORLDS[currentWorldIdx];
+    elSectorBanner.hidden = false;
+    elSectorBanner.style.setProperty('--banner-accent', world.accent);
+    elSectorBanner.innerHTML = `
+      <div>
+        <h3>Secteur ${currentWorldIdx + 1} — ${worldLabel(world)}</h3>
+        <p>${SECTOR_DESCRIPTIONS[world.id] || 'Secteur de la campagne KINETIK.'}</p>
+      </div>
+      <span class="mono-pill">${world.levels.length} niveaux · Solutions exactes</span>
+    `;
+    world.levels.forEach((lvl, lIdx) => {
+      elLevelGrid.appendChild(createLevelCardEl(world, currentWorldIdx, lvl, lIdx, false));
+    });
+  } else {
+    elSectorBanner.hidden = true;
+    BUILTIN_WORLDS.forEach((world, wIdx) => {
+      const group = document.createElement('div');
+      group.className = 'sector-group';
+      group.appendChild(createSectorBannerEl(world, wIdx));
+      const sub = document.createElement('div');
+      sub.className = 'level-subgrid';
+      world.levels.forEach((lvl, lIdx) => {
+        sub.appendChild(createLevelCardEl(world, wIdx, lvl, lIdx, true));
+      });
+      group.appendChild(sub);
+      elLevelGrid.appendChild(group);
+    });
+  }
 }
 
 function buildStatesForLevel(level) {
@@ -178,10 +283,44 @@ function selectLevel(wIdx, lIdx) {
   elSokoScrubber.max = String(Math.max(0, states.length - 1));
 
   renderSectorTabs();
-  renderLevelPills();
+  renderLevelCatalog();
   renderMovesStrip();
   goToStep(0, false);
 }
+
+elViewBySector.addEventListener('click', () => {
+  viewAllSectors = false;
+  elViewBySector.classList.add('active');
+  elViewAllSectors.classList.remove('active');
+  renderSectorTabs();
+  renderLevelCatalog();
+});
+
+elViewAllSectors.addEventListener('click', () => {
+  viewAllSectors = true;
+  elViewAllSectors.classList.add('active');
+  elViewBySector.classList.remove('active');
+  renderSectorTabs();
+  renderLevelCatalog();
+});
+
+document.getElementById('soko-prev-lvl').addEventListener('click', () => {
+  if (currentLevelIdx > 0) {
+    selectLevel(currentWorldIdx, currentLevelIdx - 1);
+  } else if (currentWorldIdx > 0) {
+    const prevW = currentWorldIdx - 1;
+    selectLevel(prevW, BUILTIN_WORLDS[prevW].levels.length - 1);
+  }
+});
+
+document.getElementById('soko-next-lvl').addEventListener('click', () => {
+  const world = BUILTIN_WORLDS[currentWorldIdx];
+  if (currentLevelIdx + 1 < world.levels.length) {
+    selectLevel(currentWorldIdx, currentLevelIdx + 1);
+  } else if (currentWorldIdx + 1 < BUILTIN_WORLDS.length) {
+    selectLevel(currentWorldIdx + 1, 0);
+  }
+});
 
 document.getElementById('soko-play').addEventListener('click', () => {
   if (playing) stopPlayback();
@@ -266,7 +405,7 @@ elExportBtn.addEventListener('click', () => {
 
 const labCanvas = document.getElementById('lab-canvas');
 const labCtx = labCanvas.getContext('2d');
-const elChapterTabs = document.getElementById('chapter-tabs');
+const elChapterGrid = document.getElementById('chapter-grid');
 const elLabBadge = document.getElementById('lab-badge');
 const elLabTitle = document.getElementById('lab-title');
 const elLabSize = document.getElementById('lab-size-info');
@@ -284,15 +423,20 @@ let labPlaying = false;
 let labTimer = null;
 
 function renderChapterTabs() {
-  elChapterTabs.innerHTML = '';
+  elChapterGrid.innerHTML = '';
   CHAPTERS.forEach((ch, idx) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'tab-btn' + (idx === labIdx ? ' active' : '');
-    btn.style.setProperty('--tab-accent', '#ffb300');
-    btn.textContent = `${idx + 1}. ${ch.name}`;
-    btn.addEventListener('click', () => selectChapter(idx));
-    elChapterTabs.appendChild(btn);
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'chapter-card' + (idx === labIdx ? ' active' : '');
+    const visionTxt = ch.vision ? `Torche ${ch.vision}c` : 'Vue complète';
+    card.innerHTML = `
+      <span class="chapter-card-num">CHAPITRE ${String(idx + 1).padStart(2, '0')}</span>
+      <span class="chapter-card-name">${ch.name}</span>
+      <span class="chapter-card-meta">${ch.width}×${ch.height} · ${ch.gateCount} grilles · ${ch.secretCount} secret${ch.secretCount > 1 ? 's' : ''}</span>
+      <span class="chapter-card-meta">${visionTxt}</span>
+    `;
+    card.addEventListener('click', () => selectChapter(idx));
+    elChapterGrid.appendChild(card);
   });
 }
 

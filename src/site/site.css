@@ -422,6 +422,181 @@ h2 {
   background: color-mix(in srgb, var(--pill-accent, var(--accent)) 18%, #0a0e1a);
 }
 
+.view-toggle {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.sector-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--banner-accent, var(--accent)) 14%, #0d1424), rgba(13, 20, 36, 0.72));
+  border: 1px solid color-mix(in srgb, var(--banner-accent, var(--accent)) 38%, transparent);
+  border-left: 4px solid var(--banner-accent, var(--accent));
+}
+
+.sector-banner h3 {
+  margin: 0 0 2px;
+  font-size: 1.08rem;
+}
+
+.sector-banner p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-dim);
+}
+
+.sector-group {
+  margin-bottom: 26px;
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.level-grid.all-mode {
+  display: block;
+}
+
+.level-grid.all-mode .level-subgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 12px;
+}
+
+.level-card {
+  text-align: left;
+  padding: 13px 14px;
+  border-radius: var(--radius);
+  background: rgba(16, 24, 42, 0.78);
+  border: 1px solid var(--line);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: transform 0.14s, border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.level-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--card-accent, var(--accent)) 70%, transparent);
+  background: rgba(20, 32, 56, 0.92);
+}
+
+.level-card.active {
+  border-color: var(--card-accent, var(--accent));
+  background: color-mix(in srgb, var(--card-accent, var(--accent)) 16%, #0c1324);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--card-accent, var(--accent)) 28%, transparent);
+}
+
+.level-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.level-num {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--card-accent, var(--accent));
+}
+
+.level-play-tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.level-card-stats {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-dim);
+}
+
+.level-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.mech-tag {
+  font-size: 0.69rem;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-dim);
+}
+
+/* Labyrinth chapter cards */
+.chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.chapter-card {
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: rgba(24, 19, 14, 0.82);
+  border: 1px solid rgba(255, 179, 0, 0.2);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.14s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.chapter-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 179, 0, 0.65);
+}
+
+.chapter-card.active {
+  border-color: var(--amber);
+  background: rgba(255, 179, 0, 0.12);
+  box-shadow: 0 0 20px rgba(255, 179, 0, 0.22);
+}
+
+.chapter-card-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--amber);
+  letter-spacing: 0.08em;
+}
+
+.chapter-card-name {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #fff6e0;
+}
+
+.chapter-card-meta {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-dim);
+}
+
 /* Player Shell */
 .player-shell {
   background: var(--panel);
