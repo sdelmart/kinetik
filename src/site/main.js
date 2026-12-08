@@ -247,7 +247,7 @@ function scheduleNextStep() {
     stopPlayback();
     return;
   }
-  const delay = Math.max(55, Math.round(260 / speed));
+  const delay = Math.max(90, Math.round(520 / speed));
   playTimer = setTimeout(() => {
     goToStep(stepIdx + 1, true);
     scheduleNextStep();
@@ -394,7 +394,7 @@ elExportBtn.addEventListener('click', () => {
     }
     idx++;
     goToStep(idx, true);
-    setTimeout(tick, Math.max(95, Math.round(220 / speed)));
+    setTimeout(tick, Math.max(120, Math.round(460 / speed)));
   };
   setTimeout(tick, 350);
 });
@@ -617,7 +617,7 @@ function stepLabPlay() {
     elLabScrubber.value = String(labStep);
     drawLabMaze();
     stepLabPlay();
-  }, 95);
+  }, 210);
 }
 
 function selectChapter(idx) {
