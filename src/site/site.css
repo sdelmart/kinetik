@@ -988,6 +988,30 @@ h2 {
   text-transform: uppercase;
 }
 
+.dl-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.dl-rec {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(0, 229, 255, 0.16);
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  color: var(--accent);
+}
+
+.dl-card.recommended {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.12), rgba(16, 24, 42, 0.92));
+  box-shadow: 0 0 26px rgba(0, 229, 255, 0.2);
+}
+
 /* Footer */
 .footer {
   border-top: 1px solid var(--line);

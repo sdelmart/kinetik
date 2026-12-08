@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KINETIK — Site officiel &amp; Solutions complètes (80 niveaux + Labyrinthe)</title>
   <meta name="description" content="Site officiel de KINETIK : téléchargez le jeu (macOS, Windows, Linux) et consultez les solutions animées en vidéo des 80 niveaux Sokoban et des 7 chapitres du Labyrinthe." />
-  <script type="module" crossorigin src="./assets/index-DvNUUGVu.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-B92fgj2W.css">
+  <script type="module" crossorigin src="./assets/index-DVdRaxU7.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DrJH2DHV.css">
 </head>
 <body>
   <div class="scanlines" aria-hidden="true"></div>
@@ -42,7 +42,7 @@
           <div class="hero-actions">
             <a href="#sokoban" class="btn btn-primary">▶ Solutions Sokoban (80 niveaux)</a>
             <a href="#labyrinthe" class="btn btn-amber">🗝 Solutions Labyrinthe</a>
-            <a href="https://github.com/sdelmart/kinetik/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">⬇ Télécharger le jeu</a>
+            <a id="hero-dl-btn" href="https://github.com/sdelmart/kinetik/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">⬇ Télécharger le jeu</a>
           </div>
           <div class="hero-stats">
             <div class="stat"><strong>80</strong><span>Niveaux Sokoban</span></div>
@@ -113,6 +113,7 @@
               <button id="soko-next-lvl" class="btn btn-sm btn-ghost" type="button" title="Niveau suivant">Suiv. →</button>
               <span id="soko-step-info" class="mono-pill">Coup 0 / 0</span>
               <span id="soko-par-info" class="mono-pill">Par : —</span>
+              <button id="soko-share-btn" class="btn btn-sm btn-ghost" type="button" title="Copier le lien direct vers ce niveau">🔗 Partager</button>
               <button id="soko-export-btn" class="btn btn-sm btn-ghost" type="button" title="Enregistrer la solution en vidéo .webm">⏺ Exporter vidéo (.webm)</button>
             </div>
           </div>
@@ -145,7 +146,7 @@
 
           <div class="moves-strip-wrap">
             <div class="moves-strip-head">
-              <span class="mono-dim">SÉQUENCE DE COUPS</span>
+              <span class="mono-dim">SÉQUENCE DE COUPS · Raccourcis : Espace (lecture) · ← / → (pas-à-pas)</span>
               <button id="soko-copy-moves" class="link-btn" type="button">Copier la séquence</button>
             </div>
             <div id="soko-moves" class="moves-strip"></div>
@@ -178,6 +179,7 @@
               <span id="lab-gates-info" class="mono-pill">3 grilles</span>
               <span id="lab-secrets-info" class="mono-pill">1 secret</span>
               <span id="lab-vision-info" class="mono-pill">Vision complète</span>
+              <button id="lab-share-btn" class="btn btn-sm btn-ghost" type="button" title="Copier le lien direct vers ce chapitre">🔗 Partager</button>
             </div>
           </div>
 
@@ -249,18 +251,27 @@
         </div>
 
         <div class="dl-grid">
-          <a class="dl-card" href="https://github.com/sdelmart/kinetik/releases/latest" target="_blank" rel="noopener noreferrer">
-            <span class="dl-os">macOS</span>
+          <a class="dl-card" data-os="macos" href="https://github.com/sdelmart/kinetik/releases/latest" target="_blank" rel="noopener noreferrer">
+            <div class="dl-card-head">
+              <span class="dl-os">macOS</span>
+              <span class="dl-rec" hidden>Recommandé</span>
+            </div>
             <strong>Apple Silicon &amp; Intel</strong>
             <span class="mono-dim">.dmg (M1–M4 / Intel)</span>
           </a>
-          <a class="dl-card" href="https://github.com/sdelmart/kinetik/releases/latest" target="_blank" rel="noopener noreferrer">
-            <span class="dl-os">Windows</span>
+          <a class="dl-card" data-os="windows" href="https://github.com/sdelmart/kinetik/releases/latest" target="_blank" rel="noopener noreferrer">
+            <div class="dl-card-head">
+              <span class="dl-os">Windows</span>
+              <span class="dl-rec" hidden>Recommandé</span>
+            </div>
             <strong>Windows 10 / 11 (x64)</strong>
             <span class="mono-dim">Windows-Setup.exe</span>
           </a>
-          <a class="dl-card" href="https://github.com/sdelmart/kinetik/releases/latest" target="_blank" rel="noopener noreferrer">
-            <span class="dl-os">Linux</span>
+          <a class="dl-card" data-os="linux" href="https://github.com/sdelmart/kinetik/releases/latest" target="_blank" rel="noopener noreferrer">
+            <div class="dl-card-head">
+              <span class="dl-os">Linux</span>
+              <span class="dl-rec" hidden>Recommandé</span>
+            </div>
             <strong>Debian, Ubuntu &amp; autres</strong>
             <span class="mono-dim">.deb · .AppImage · .tar.gz</span>
           </a>

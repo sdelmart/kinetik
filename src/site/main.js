@@ -751,6 +751,108 @@ elRevealAll.addEventListener('click', () => {
 });
 
 // =============================================================================
+// 4. PARTAGE PAR URL (#secteur-niveau / #labyrinthe-chapitre), RACCOURCIS & OS
+// =============================================================================
+
+function copyShareUrl(hash, btn) {
+  const url = `${window.location.origin}${window.location.pathname}#${hash}`;
+  window.history.replaceState(null, '', `#${hash}`);
+  navigator.clipboard?.writeText(url).then(() => {
+    const old = btn.textContent;
+    btn.textContent = '✓ Lien copié !';
+    setTimeout(() => { btn.textContent = old; }, 1800);
+  });
+}
+
+document.getElementById('soko-share-btn')?.addEventListener('click', (e) => {
+  const world = BUILTIN_WORLDS[currentWorldIdx];
+  copyShareUrl(`${world.id}-${currentLevelIdx + 1}`, e.currentTarget);
+});
+
+document.getElementById('lab-share-btn')?.addEventListener('click', (e) => {
+  const ch = CHAPTERS[labIdx];
+  copyShareUrl(`labyrinthe-${ch.id}`, e.currentTarget);
+});
+
+function applyHashRoute() {
+  const raw = window.location.hash.replace(/^#/, '').trim().toLowerCase();
+  if (!raw) return;
+
+  if (raw.startsWith('labyrinthe-')) {
+    const chId = raw.slice('labyrinthe-'.length);
+    const cIdx = CHAPTERS.findIndex((c) => c.id === chId);
+    if (cIdx >= 0) {
+      selectChapter(cIdx);
+      document.getElementById('lab-player-shell')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    return;
+  }
+
+  const m = raw.match(/^([a-z]+)-(\d+)$/);
+  if (m) {
+    const wIdx = BUILTIN_WORLDS.findIndex((w) => w.id === m[1]);
+    const lIdx = Number(m[2]) - 1;
+    if (wIdx >= 0 && lIdx >= 0 && lIdx < BUILTIN_WORLDS[wIdx].levels.length) {
+      selectLevel(wIdx, lIdx);
+      elPlayerShell?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+}
+
+window.addEventListener('hashchange', applyHashRoute);
+
+// Raccourcis clavier pour le lecteur (Espace = lecture/pause, ←/→ = pas-à-pas)
+window.addEventListener('keydown', (e) => {
+  const tag = document.activeElement?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (playing) stopPlayback();
+    else startPlayback();
+  } else if (e.code === 'ArrowRight') {
+    e.preventDefault();
+    stopPlayback();
+    goToStep(stepIdx + 1, true);
+  } else if (e.code === 'ArrowLeft') {
+    e.preventDefault();
+    stopPlayback();
+    goToStep(stepIdx - 1, false);
+  }
+});
+
+// Détection automatique de l'OS pour mettre en avant le bon téléchargement
+function detectAndHighlightOS() {
+  const ua = (navigator.userAgent || '').toLowerCase();
+  const plat = (navigator.platform || '').toLowerCase();
+  let os = null;
+  let label = null;
+  if (plat.includes('mac') || ua.includes('mac os')) {
+    os = 'macos';
+    label = 'macOS';
+  } else if (plat.includes('win') || ua.includes('windows')) {
+    os = 'windows';
+    label = 'Windows';
+  } else if (plat.includes('linux') || ua.includes('linux')) {
+    os = 'linux';
+    label = 'Linux';
+  }
+  if (!os) return;
+
+  const heroBtn = document.getElementById('hero-dl-btn');
+  if (heroBtn) {
+    heroBtn.textContent = `⬇ Télécharger pour ${label}`;
+  }
+  const card = document.querySelector(`.dl-card[data-os="${os}"]`);
+  if (card) {
+    card.classList.add('recommended');
+    const badge = card.querySelector('.dl-rec');
+    if (badge) badge.hidden = false;
+  }
+}
+
+// =============================================================================
 // INITIALISATION
 // =============================================================================
 
@@ -758,3 +860,5 @@ selectLevel(0, 0);
 selectChapter(0);
 renderRiddleCats();
 renderRiddles();
+detectAndHighlightOS();
+applyHashRoute();
