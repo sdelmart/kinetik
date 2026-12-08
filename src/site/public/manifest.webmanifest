@@ -1,0 +1,17 @@
+{
+  "name": "KINETIK — Site Officiel & Solutions",
+  "short_name": "KINETIK",
+  "description": "Jeu de puzzle Sokoban (80 niveaux) et Labyrinthe médiéval à énigmes par Scotty Delmart. Téléchargements macOS, Windows, Linux et solutions vidéo.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0a0e1a",
+  "theme_color": "#0a0e1a",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "./favicon.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    }
+  ]
+}

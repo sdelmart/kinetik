@@ -2,10 +2,10 @@ import { defineConfig } from 'vite';
 import { resolve } from 'path';
 import fs from 'fs';
 
-// Renomme site.html -> index.html dans site/ pour un déploiement direct (Netlify, GitHub Pages, Vercel)
-function renameToIndex() {
+// Finalise site/ pour déploiement direct : index.html + fichiers SEO (robots, sitemap, manifest, og-image, favicon)
+function finalizeSiteOutput() {
   return {
-    name: 'rename-site-to-index',
+    name: 'finalize-kinetik-site',
     closeBundle() {
       const outDir = resolve(__dirname, 'site');
       const from = resolve(outDir, 'site.html');
@@ -13,13 +13,29 @@ function renameToIndex() {
       if (fs.existsSync(from)) {
         fs.renameSync(from, to);
       }
+
+      const publicDir = resolve(__dirname, 'src/site/public');
+      if (fs.existsSync(publicDir)) {
+        for (const file of fs.readdirSync(publicDir)) {
+          fs.copyFileSync(resolve(publicDir, file), resolve(outDir, file));
+        }
+      }
+
+      const ogSrc = resolve(__dirname, 'docs/screenshots/home.png');
+      if (fs.existsSync(ogSrc)) {
+        fs.copyFileSync(ogSrc, resolve(outDir, 'og-image.png'));
+      }
+      const icoSrc = resolve(__dirname, 'src-tauri/icons/icon.png');
+      if (fs.existsSync(icoSrc)) {
+        fs.copyFileSync(icoSrc, resolve(outDir, 'favicon.png'));
+      }
     },
   };
 }
 
 export default defineConfig({
   base: './',
-  plugins: [renameToIndex()],
+  plugins: [finalizeSiteOutput()],
   build: {
     outDir: 'site',
     emptyOutDir: true,

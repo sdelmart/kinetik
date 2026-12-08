@@ -1012,6 +1012,33 @@ h2 {
   box-shadow: 0 0 26px rgba(0, 229, 255, 0.2);
 }
 
+/* FAQ */
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.faq-item {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+}
+
+.faq-item summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.faq-item p {
+  margin: 10px 0 0;
+  color: var(--text-dim);
+  font-size: 0.92rem;
+}
+
 /* Footer */
 .footer {
   border-top: 1px solid var(--line);

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kinetik.delmart-digital.fr/sitemap.xml
